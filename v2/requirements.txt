@@ -1,0 +1,11 @@
+pandas
+numpy
+scipy
+scikit-learn
+statsmodels
+matplotlib
+openpyxl
+xlrd
+joblib
+typst
+pytest

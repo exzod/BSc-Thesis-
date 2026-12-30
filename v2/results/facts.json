@@ -1,0 +1,28 @@
+{
+ "primary": {
+  "target": "CEPR",
+  "spread": "S_DEU",
+  "h": 12
+ },
+ "same_warnings_as_logit": {
+  "SVM": true,
+  "Probit": true
+ },
+ "svm_minus_logit": [
+  -0.0029009531703273472,
+  -0.15900271110912137,
+  0.1144817810725348
+ ],
+ "svm_minus_inversion": [
+  -0.04595478196804359,
+  -0.18376043433700873,
+  0.06296462032021861
+ ],
+ "oecd_vintage_changed_months": 21,
+ "cepr_share": 0.13716814159292035,
+ "oecd_share_v1": 0.4010507880910683,
+ "last_spread": [
+  "2026-11",
+  0.5080238000000001
+ ]
+}

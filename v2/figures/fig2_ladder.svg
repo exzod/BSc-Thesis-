@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="592.782031pt" height="180.72pt" viewBox="0 0 592.782031 180.72" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-30T09:20:09.713126</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 180.72 
+L 592.782031 180.72 
+L 592.782031 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 183.822031 173.52 
+L 585.582031 173.52 
+L 585.582031 7.2 
+L 183.822031 7.2 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="163.031205" transform="rotate(-0 180.322031 163.031205)">Always say 'expansion'</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="139.947236" transform="rotate(-0 180.322031 139.947236)">Yield curve only, 12 months ahead</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="116.863266" transform="rotate(-0 180.322031 116.863266)">Yield curve only, same month</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="93.779297" transform="rotate(-0 180.322031 93.779297)">GDP growth only, no yield curve</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="70.695327" transform="rotate(-0 180.322031 70.695327)">Same model, grid search's own choice</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="47.611358" transform="rotate(-0 180.322031 47.611358)">Same model, settings as printed</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #191919" x="180.322031" y="24.527388" transform="rotate(-0 180.322031 24.527388)">As printed in v1.0</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 183.822031 165.96 
+L 429.538447 165.96 
+L 429.538447 153.263817 
+L 183.822031 153.263817 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 183.822031 142.876031 
+L 467.866351 142.876031 
+L 467.866351 130.179847 
+L 183.822031 130.179847 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 183.822031 119.792061 
+L 467.625295 119.792061 
+L 467.625295 107.095878 
+L 183.822031 107.095878 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 183.822031 96.708092 
+L 548.137999 96.708092 
+L 548.137999 84.011908 
+L 183.822031 84.011908 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 183.822031 73.624122 
+L 476.222959 73.624122 
+L 476.222959 60.927939 
+L 183.822031 60.927939 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 183.822031 50.540153 
+L 467.986879 50.540153 
+L 467.986879 37.843969 
+L 183.822031 37.843969 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 183.822031 27.456183 
+L 524.635039 27.456183 
+L 524.635039 14.76 
+L 183.822031 14.76 
+z
+" clip-path="url(#p340ae1fcbd)" style="fill: #257de0"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="433.556047" y="161.949799" transform="rotate(-0 433.556047 161.949799)">0.61</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="471.883951" y="138.86583" transform="rotate(-0 471.883951 138.86583)">0.71</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="471.642895" y="115.78186" transform="rotate(-0 471.642895 115.78186)">0.71</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="552.155599" y="92.697891" transform="rotate(-0 552.155599 92.697891)">0.91</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="480.240559" y="69.613921" transform="rotate(-0 480.240559 69.613921)">0.73</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="472.004479" y="46.529952" transform="rotate(-0 472.004479 46.529952)">0.71</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #191919" x="528.652639" y="23.445982" transform="rotate(-0 528.652639 23.445982)">0.85</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p340ae1fcbd">
+   <rect x="183.822031" y="7.2" width="401.76" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>

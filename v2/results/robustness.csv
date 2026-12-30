@@ -1,0 +1,11 @@
+case,auc_before,auc_since,gap,lo,hi
+"Baseline: German spread, 12 months ahead",0.9068,0.6078,0.299,0.0105,0.5803
+Without the COVID recession,0.9068,0.5858,0.3211,-0.0058,0.6639
+6 months ahead,0.9091,0.7039,0.2052,-0.1143,0.4802
+18 months ahead,0.777,0.4883,0.2887,-0.098,0.6353
+Three-month average spread,0.8963,0.5942,0.3021,-0.0066,0.5973
+Recession at any time in the next 12 months,0.8909,0.6267,0.2642,-0.0,0.5174
+"Same, only months not already in recession",0.8634,0.6398,0.2236,-0.0543,0.5618
+Euro-area spread,0.8387,0.4838,0.3548,-0.0636,0.7544
+French spread,0.6857,0.5355,0.1502,-0.282,0.5931
+OECD growth slowdowns,0.7155,0.6081,0.1074,-0.137,0.3595

@@ -1,28 +1,45 @@
-# BSc-Thesis-Finance Major
-(International Business, Maastricht University, Netherlands)
-**"On the trails of Dragon Kings - Predicting the highly improbable" _Yield Curve as Recession Indicator in the framework of Machine Learning_** 
+# On the Trails of Dragon Kings
 
+**Can the yield curve predict euro-area recessions?** A bachelor thesis from 2018, audited, rebuilt and tested on the nine years that followed.
 
-Abstract
+| | |
+|---|---|
+| 📄 **[Final Thesis 2.0.pdf](Final%20Thesis%202.0.pdf)** | The revised thesis (30 December 2026) |
+| 🔎 **[Findings and recommendations](v2/FINDINGS.md)** | What was wrong, what is new, what to do next |
+| 🎛️ **[Interactive explorer](v2/interactive/index.html)** | Set your own warning level and costs. Download the file and open it in a browser |
+| 📜 **[Final Thesis 1.0.pdf](Final%20Thesis%201.0.pdf)** | The original of January 2018, unchanged |
 
-This paper studies the infromation content of the yield curve as recession
-indicator in the Eurozone. This paper employs a dataset extending from 1970 to
-2017 to create an aggregated syntheic yield curve for 3-month interest rates, 10-
-year interest rates and rate of GDP growth. This paper is the first to utilise
-Support Vector Machine for forecasting of recessions in the Eurozone.
-The forecasting accuracy is tested in an out-of sample test. The model using
-only German term-spread proved to be the most accurate. Nevertheless, this
-model raised two false alarms between 2013 and 2016. Therefore, the findings
-of this paper are inline with previous emperical investigation indicating
-diminished information content of the yield curve.
+![German term spread since 1970 with euro-area recessions](v2/figures/fig1_spread_timeline.png)
 
-The first folder (Extraction) contains the raw data and as the name indicates I extract and try to clean the data (NaNs). I admit the data interpolation was quite rough and dirty (probably a name of XXX-Movie) same as the creation of unified GDP growth Rate (WAV-Weighted average), yields (3-month and 10-years) and the term spread (10 minus 3). But, there is no but as I am quite contempt given the time and 1st attempt of doing such a thing. 
+## Main results
 
-In the second (Develop) foler I create 6 models using (SVM with rbf) out of different term-spread combos contained in Full Data.xlsx
+- **It used to work.** Before 1999 the German spread ranked recession risk twelve months ahead with an AUC of 0.91, where 0.50 is a coin flip.
+- **It mostly stopped.** Since 1999 the AUC is 0.61, which cannot be told apart from chance. With three recessions in each period this is a consistent indication, not proof.
+- **The big test failed.** The curve was inverted for 26 months from January 2023. No euro-area recession has been dated.
+- **Machine learning added nothing.** The support vector machine and a standard probit issue identical warnings.
+- **The 0.85 of version 1.0 was not a forecast score.** Its models also received GDP growth from the month they were classifying. GDP alone scores 0.91, the yield curve alone 0.71.
 
-Lastly, the third folder (Deliver) well... I deliver, I deliver the visual representations of the model's performance saved under 4th (Graph) folder.
+## Repository
 
-Straight out of an MOOC (udemy), however I have not done a lot of coding nor theory in the past 5 months as I was busy studying. The study  has no relationships to programming or modeling in any way My excuse for possible (head scratchers and overall confusion) given that someone ever reads this. 
+| Folder | Contents |
+|---|---|
+| `v2/yieldcurve` | Code for version 2.0: data, models, replication of 1.0, figures |
+| `v2/data`, `v2/results`, `v2/figures` | Downloaded series, dataset, every result as CSV, figures as PNG and SVG |
+| `v2/thesis`, `v2/interactive` | Sources of the PDF and of the explorer |
+| `Extraction`, `Develop`, `Deliver`, `Graphs` | Version 1.0, as submitted ([original README](README%201.0.md)) |
 
+```
+cd v2
+pip install -r requirements.txt
+python -m yieldcurve.run        # all results, about one minute
+python -m yieldcurve.figures
+python -m yieldcurve.build      # PDF and explorer
+python -m pytest
+```
 
-I would more than welcome suggestions, reccomendations how to improve the code, the whole set up, model. But also direct comments when my description/organization seems to be unclear as well as mistakes within the application of the model and data cleaning. 
+## Authors and status
+
+Version 1.0: Anton Mies, B.Sc. International Business (Finance), Maastricht University, 2018.
+Version 2.0: Anton Mies and Claude (Anthropic), AI co-author. Claude did the audit, code, analysis and draft. Version 2.0 is not an examined thesis, and neither the university nor the original supervisor has reviewed it.
+
+Data: OECD via [FRED](https://fred.stlouisfed.org). Recession dates: [CEPR–EABCN](https://eabcn.org/dbc/peaksandtroughs/chronology-euro-area-business-cycles).

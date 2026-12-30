@@ -1,0 +1,11 @@
+{
+ "made_on": "2026-12-30",
+ "spread_month": "2026-11",
+ "spread": 0.51,
+ "forecast_month": "2027-11",
+ "event": "CEPR-EABCN euro-area recession month",
+ "model": "Logit",
+ "probability": 0.124,
+ "warning_level": 0.204,
+ "warning": false
+}

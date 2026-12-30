@@ -1,0 +1,9 @@
+step,TN,FP,FN,TP,f1_weighted,f1_recession
+As printed in v1.0,91,10,11,27,0.8483,0.72
+"Same model, settings as printed",63,38,5,33,0.7073,0.6055
+"Same model, grid search's own choice",67,34,6,32,0.7278,0.6154
+"GDP growth only, no yield curve",94,7,6,32,0.9068,0.8312
+"Yield curve only, same month",95,6,29,9,0.7064,0.3396
+"Yield curve only, 12 months ahead",83,18,22,16,0.707,0.4444
+Always say 'expansion',101,0,38,0,0.6116,0.0
+Always say 'recession',0,101,0,38,0.1174,0.4294

@@ -1,0 +1,19 @@
+model,run,TN,FP,FN,TP,matches,f1_weighted,f1_recession
+WAV,printed settings,100,1,6,32,False,0.9485,0.9014
+WAV,gamma='auto',60,41,0,38,True,0.7192,0.6496
+WAV,as printed in v1.0,60,41,0,38,True,0.7192,0.6496
+Germany,printed settings,78,23,7,31,True,0.7937,0.6739
+Germany,gamma='auto',88,13,11,27,False,0.8287,0.6923
+Germany,as printed in v1.0,78,23,7,31,True,0.7937,0.6739
+Germany Adj.,printed settings,63,38,5,33,False,0.7073,0.6055
+Germany Adj.,gamma='auto',91,10,11,27,True,0.8483,0.72
+Germany Adj.,as printed in v1.0,91,10,11,27,True,0.8483,0.72
+"DEU, FRA",printed settings,65,36,3,35,False,0.7345,0.6422
+"DEU, FRA",gamma='auto',67,34,1,37,True,0.7617,0.6789
+"DEU, FRA",as printed in v1.0,67,34,1,37,True,0.7617,0.6789
+"DEU, FRA, ITA",printed settings,81,20,20,18,True,0.7122,0.4737
+"DEU, FRA, ITA",gamma='auto',87,14,26,12,False,0.6933,0.375
+"DEU, FRA, ITA",as printed in v1.0,81,20,20,18,True,0.7122,0.4737
+"DEU, GBR",printed settings,71,30,6,32,True,0.7546,0.64
+"DEU, GBR",gamma='auto',54,47,14,24,False,0.5847,0.4404
+"DEU, GBR",as printed in v1.0,71,30,6,32,True,0.7546,0.64

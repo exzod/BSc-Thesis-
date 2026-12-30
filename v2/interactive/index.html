@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The recession that never came</title>
+<meta name="claude:search" content="Interactive companion to a thesis on the yield curve as a recession warning for the euro area. Set the warning level, horizon, years and your own costs, and see which recessions the curve caught, its false alarms and whether acting on it would have paid. A dark, full-width time-series explorer with a rate calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f1f;--ink:#fff;--soft:#c9bcd3;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3b2b45;--field:#271830}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:36px}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 14px}
+h2{font-size:clamp(28px,3.6vw,38px);margin:0 0 12px}
+p{max-width:68ch;margin:0 0 14px;color:var(--soft)}p b,li b{color:var(--ink);font-weight:600}
+section{margin-top:72px}
+.chart{max-width:none;margin-top:14px;padding:0}
+svg{display:block;width:100%;height:clamp(330px,46vw,480px);touch-action:pan-y}
+svg text{fill:var(--soft);font:13px Inter,sans-serif}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px 32px;margin-top:8px}
+label,.lab{display:block;font-size:14px;color:var(--soft)}label output{color:var(--ink);font-weight:600;float:right;margin-left:12px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rose);background:none}
+select,input[type=number]{width:100%;height:44px;margin-top:6px;padding:0 12px;font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--dusk);border-radius:6px}
+button{min-height:44px;padding:0 16px;font:15px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--dusk);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--rose)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:24px 32px;margin:34px 0 0}
+.big{font-size:44px;display:block}.big small{font-size:20px;color:var(--soft)}.figs span:last-child{color:var(--soft);font-size:14px;display:block;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 64px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 16px;align-items:center;margin:12px 0;font-size:15px}
+.bar i{display:flex;align-items:center;gap:8px;font-style:normal;height:22px}.bar i::before{content:"";height:20px;width:var(--w);min-width:2px;background:var(--c,var(--dusk));border-radius:0 4px 4px 0;flex:none}
+.verdict{color:var(--ink);font-size:18px;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:400;color:var(--soft);font-size:14px}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}td{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}a{color:var(--rose)}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--dusk);border-radius:6px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;display:none}
+#wrap{position:relative}
+footer{margin-top:72px;padding-bottom:48px;font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:600px){.bar{grid-template-columns:1fr}table{font-size:13px}th,td{padding-right:8px}}
+</style></head><body>
+<header>
+<h1>The recession that never came</h1>
+<p>In December 2023 the German yield curve gave its loudest recession warning in three decades. It stayed inverted for 26 months. <b>No euro-area recession followed.</b> Set your own warning level below and see when the curve was worth listening to.</p>
+</header>
+<section class="chart" style="margin-top:14px"><p style="padding:0 20px;margin:0 auto;max-width:1240px;font-size:14px">10-year minus 3-month interest rate, in percentage points. Shaded columns are recessions. The three strips show the months being forecast.</p><div id="wrap"><svg id="ts" role="img" aria-label="Term spread since 1970 with recessions, and which recession months the chosen rule caught, missed or falsely announced"></svg><div id="tip"></div></div></section>
+<section style="margin-top:18px">
+<div class="controls">
+<label for="tau">Warn below a spread of <output id="oTau"></output><input type="range" id="tau" min="-2" max="2.5" step="0.1"></label>
+<label for="h">Months of advance notice <output id="oH"></output><input type="range" id="h" min="0" max="24" step="1"></label>
+<label for="sp">Yield curve<select id="sp"><option value="DEU">Germany</option><option value="EA">Euro area, GDP-weighted</option></select></label>
+<label for="rec">What counts as a recession<select id="rec"><option value="CEPR">Fall in activity (CEPR)</option><option value="OECD">Slow growth (OECD, today)</option><option value="OECD18">Slow growth (OECD, 2018)</option></select></label>
+</div>
+<div class="row" id="era" role="group" aria-label="Years"></div>
+<div class="row"><button id="best">Find the best warning level for these years</button></div>
+<div class="figs" aria-live="polite">
+<div><span class="big" id="fHit"></span><span>recession months announced in time</span></div>
+<div><span class="big" id="fFalse"></span><span>false alarms, in months</span></div>
+<div><span class="big" id="fAuc"></span><span>ranking accuracy (AUC): 0.50 is a coin flip, 1.00 is perfect, whatever the warning level</span></div>
+</div>
+<p class="verdict" style="margin-top:28px">Try this: choose 1970–1998, find the best level, then switch to 1999–2026. That is what trusting the past would have cost.</p>
+</section>
+<section>
+<h2>Would acting on it have paid?</h2>
+<p>Being on alert costs something every month: hedges, lower returns, tighter lending. Being on alert when a recession arrives saves something. Enter both for your own case. The rule above does the rest.</p>
+<div class="two"><div>
+<div class="controls">
+<label for="A">Cost of one month on alert, € million<input type="number" id="A" min="0.1" step="0.5" inputmode="decimal"></label>
+<label for="L">Loss avoided per recession month if on alert, € million<input type="number" id="L" min="0.1" step="0.5" inputmode="decimal"></label>
+</div><p class="verdict" id="pay" aria-live="polite"></p></div>
+<div id="policies" aria-label="Net result of four policies"></div></div>
+</section>
+<section>
+<h2>Set the rates yourself</h2>
+<p>Two versions of the same model turn a pair of interest rates into a recession probability twelve months ahead. One learned only from 1970–1998, the other only from 1999–2026. With three recessions in each period, read both as rough.</p>
+<div class="two"><div>
+<label for="r3">3-month rate <output id="o3"></output><input type="range" id="r3" min="-1" max="12" step="0.1"></label>
+<label for="r10">10-year yield <output id="o10"></output><input type="range" id="r10" min="-1" max="12" step="0.1"></label>
+<div class="row" id="pre"></div></div>
+<div><div id="prob"></div><p id="probNote" style="margin-top:16px"></p></div></div>
+</section>
+<section>
+<h2>Where the first edition's 0.85 came from</h2>
+<p>Thesis 1.0 (2018) reported an F1-score of 0.85 for a model said to use only the yield curve. Its code also fed in GDP growth from the same month. <b>GDP alone scores higher, and the curve alone scores much lower.</b></p>
+<div id="ladder"></div>
+</section>
+<section>
+<h2>Seven inversions in 56 years</h2>
+<p>Hundreds of months of data come down to very few events. That is why nobody can prove the signal is dead, only that it has a poor recent record.</p>
+<div class="scroll"><table><thead><tr><th>Inverted from</th><th>to</th><th>Months</th><th>Deepest</th><th>Next recession</th><th>Notice</th></tr></thead><tbody id="ep"></tbody></table></div>
+</section>
+<footer><p>Companion to <a href="https://github.com/exzod/BSc-Thesis-/tree/BSc-Thesis-2.0">On the Trails of Dragon Kings, version 2.0</a> by Anton Mies and Claude (Anthropic), December 2026. Interest rates and OECD indicator: OECD via FRED, to November 2026. Recession dates: CEPR–EABCN, to June 2026. Results in the explorer use hindsight, because you choose the level after seeing the outcome. The thesis reports tests without that advantage. Not investment advice.</p></footer>
+<script>{
+const D={"start":1970,"n":683,"DEU":[-1.69,-1.71,-1.71,-1.76,-1.53,-1.18,-0.89,-0.76,-0.86,-0.83,-0.24,0.08,0.2,0.23,0.44,1.54,1.84,1.4,0.64,0.74,0.51,0.2,1.11,1.27,2.41,2.42,2.6,2.92,3.09,3.25,3.35,3.1,2.58,1.12,0.33,0.0,0.71,0.64,-0.17,-1.82,-3.22,-3.72,-4.4,-4.77,-4.65,-4.79,-4.22,-3.6,-2.49,-0.77,-0.7,0.33,1.5,1.24,1.32,1.15,1.11,1.02,1.46,1.3,1.66,2.47,3.19,3.91,3.61,3.52,3.84,4.62,4.57,4.43,4.48,4.29,4.37,4.48,4.16,4.28,4.33,4.06,3.93,3.74,3.54,3.15,2.91,2.47,2.42,2.49,2.27,1.98,2.06,2.32,2.11,2.08,2.05,2.07,2.05,2.12,2.32,2.34,2.19,2.14,2.3,2.32,2.45,2.7,2.6,2.45,2.75,2.64,2.91,2.95,2.73,1.76,1.88,1.54,1.06,0.51,-0.39,-1.06,-1.65,-1.68,-0.86,-0.57,-0.24,-0.82,-1.96,-2.01,-1.8,-1.18,-0.87,-0.78,-0.85,-1.4,-0.47,-0.87,-3.4,-3.19,-2.7,-2.59,-2.46,-2.2,-1.9,-1.58,-1.18,-1.12,-0.66,-0.57,-0.47,-0.43,-0.48,-0.18,-0.16,0.0,0.42,0.72,0.89,1.28,1.98,1.97,2.15,2.5,2.47,2.63,2.63,2.69,2.62,2.12,2.0,1.92,2.28,2.25,2.24,2.26,2.1,2.07,2.07,2.08,1.98,1.53,1.44,1.37,1.43,1.44,1.31,1.38,1.36,1.42,1.56,1.91,1.79,1.86,1.92,1.74,1.78,1.86,1.54,1.17,1.48,1.55,1.45,1.29,1.47,1.66,1.67,1.36,1.56,2.07,1.96,1.89,1.89,2.27,2.44,2.5,2.66,2.16,2.42,2.79,3.04,2.93,2.76,2.87,3.02,2.67,1.77,1.43,1.58,1.3,1.45,1.11,1.0,0.47,0.33,0.42,0.08,-0.12,-0.29,-0.27,-0.41,-0.93,-0.79,-0.61,-0.6,0.27,0.17,0.49,0.39,0.53,0.28,0.55,0.64,0.47,0.05,-0.36,-0.42,-0.73,-0.66,-0.82,-0.69,-0.65,-0.52,-0.79,-0.81,-1.03,-1.11,-1.37,-1.58,-1.69,-1.67,-1.72,-1.72,-1.68,-1.66,-1.84,-1.85,-1.49,-1.58,-1.72,-1.46,-1.5,-1.34,-1.24,-0.68,-0.79,-0.63,-0.24,-0.44,-0.66,-0.33,-0.28,-0.07,0.23,0.51,1.02,1.46,1.98,1.93,2.09,2.45,2.32,2.28,2.06,2.44,2.32,2.21,2.41,2.27,2.25,2.3,2.29,2.4,2.48,2.33,2.13,2.28,2.85,3.09,3.05,3.16,3.17,3.1,3.01,3.11,2.89,2.67,2.56,2.66,2.35,2.46,2.64,2.59,2.58,2.42,2.4,2.28,2.0,1.82,1.59,1.54,1.48,1.38,1.27,1.33,1.24,1.14,0.93,0.57,0.49,0.49,0.48,0.57,0.76,0.99,1.15,1.43,1.73,2.0,2.18,2.31,1.92,1.57,1.7,2.2,1.97,1.59,1.3,1.02,0.69,0.68,0.43,0.41,0.17,0.06,-0.05,0.03,0.02,-0.04,0.15,0.41,0.55,0.55,0.47,0.83,1.0,1.06,1.39,1.52,1.56,1.77,1.75,1.7,1.55,1.46,1.24,1.08,1.2,1.35,1.39,1.35,1.27,1.47,1.61,1.41,1.46,1.84,1.99,2.02,2.08,2.19,2.14,2.08,2.04,1.88,2.05,2.17,2.2,2.12,1.97,1.9,1.75,1.61,1.41,1.42,1.41,1.56,1.35,1.18,1.02,1.09,1.1,0.93,1.04,1.09,0.86,0.81,0.87,0.91,1.1,1.07,0.97,0.91,0.66,0.42,0.29,0.12,0.09,0.27,0.23,0.05,0.18,0.21,0.41,0.29,-0.25,-0.52,-0.4,-0.55,-0.64,-0.45,-0.41,-0.8,-0.74,-0.66,-0.42,-0.47,-0.76,-0.93,-1.23,-0.68,-0.24,0.61,1.18,1.38,1.71,2.09,2.25,2.36,2.44,2.49,2.47,2.5,2.43,2.58,2.51,2.46,2.42,2.05,1.82,1.77,1.45,1.42,1.35,1.49,1.89,2.0,2.11,2.04,2.02,1.64,1.4,1.15,0.66,0.29,0.43,0.39,0.5,0.6,0.8,0.97,0.88,0.65,0.64,0.75,1.01,1.24,1.26,1.14,1.11,1.31,1.32,1.15,0.99,1.09,1.32,1.34,1.51,1.66,1.54,1.45,1.52,1.46,1.27,1.2,1.13,1.0,1.02,0.91,0.76,0.82,0.71,0.64,0.51,0.33,0.25,0.2,0.12,0.57,0.81,0.73,0.64,0.69,0.57,0.6,0.67,0.58,0.36,0.4,0.38,0.39,0.25,0.14,0.17,0.22,0.31,0.5,0.57,0.58,0.59,0.68,0.56,0.67,0.58,0.79,0.68,0.68,0.7,0.64,0.62,0.8,0.99,0.86,0.81,0.78,0.65,0.6,0.61,0.69,0.72,0.63,0.5,0.44,0.36,0.32,0.27,0.18,0.01,-0.02,-0.24,-0.18,-0.06,0.05,0.1,0.08,-0.06,-0.12,-0.2,-0.24,-0.06,-0.08,-0.04,-0.03,-0.1,-0.09,-0.08,-0.04,0.1,0.17,0.21,0.32,0.25,0.09,0.01,0.18,0.35,0.25,0.2,0.45,0.68,0.78,1.19,1.34,1.68,1.05,0.64,0.78,0.76,0.24,0.02,-0.15,-0.27,-0.53,-0.82,-1.03,-1.16,-1.22,-1.23,-1.22,-1.14,-1.37,-1.83,-1.75,-1.59,-1.57,-1.44,-1.29,-1.24,-1.23,-1.34,-1.27,-0.94,-0.7,-0.65,-0.22,-0.12,0.3,0.26,0.48,0.54,0.65,0.65,0.67,0.58,0.62,0.77,0.78,0.73,0.8,0.83,0.82,0.63,0.65,0.67,0.84,0.78,0.51],"EA":[-1.66,-1.43,-1.33,-1.17,-1.07,-1.12,-0.79,-0.55,-0.43,-0.41,0.04,0.35,0.8,1.0,1.18,1.91,1.88,1.44,1.27,1.27,1.14,1.05,1.71,1.81,2.65,2.62,2.8,2.88,2.85,3.13,3.19,3.11,2.77,1.51,0.68,0.15,0.67,0.58,0.2,-0.7,-1.57,-1.85,-2.53,-2.87,-3.15,-3.6,-3.19,-2.83,-2.78,-1.27,-1.08,-0.43,0.11,-0.17,-0.3,-0.34,-0.35,-0.29,0.44,0.65,0.96,1.85,2.49,3.21,3.26,3.3,3.46,3.98,3.97,3.92,3.98,3.95,4.11,3.74,3.43,3.55,3.5,3.35,3.12,2.57,2.49,2.07,1.84,1.62,1.67,1.82,1.7,1.88,2.06,2.22,2.21,2.26,2.28,2.28,1.94,1.74,2.19,1.75,1.77,2.21,2.39,2.46,2.62,2.8,2.75,2.61,2.86,2.9,2.99,2.93,2.66,2.12,2.07,1.74,1.16,0.64,-0.28,-0.84,-1.25,-0.99,-0.39,0.37,-0.14,-0.3,-1.06,-1.05,-0.4,0.27,0.41,0.63,0.69,0.08,0.74,0.79,-0.63,-0.74,-0.94,-2.11,-1.51,-1.43,-1.21,-0.57,-0.06,-0.16,0.21,0.52,0.44,0.03,-0.14,-0.02,0.37,0.62,1.07,1.3,1.4,1.59,1.88,1.7,1.9,2.04,1.6,1.64,1.45,1.37,1.44,1.33,1.43,1.48,1.68,1.6,1.75,1.85,1.98,2.08,2.23,2.22,2.13,1.54,1.64,1.65,1.44,1.39,1.33,1.29,1.29,1.32,1.47,1.81,1.99,1.97,1.92,1.89,1.66,1.49,1.12,0.87,1.12,1.08,1.06,0.88,1.17,1.2,1.33,1.06,0.65,0.99,0.78,0.6,0.47,0.9,1.26,1.57,1.84,1.74,1.51,1.88,2.07,2.06,1.92,1.89,2.07,2.01,1.52,1.3,1.18,0.87,0.95,0.56,0.35,-0.03,-0.05,0.1,-0.14,-0.31,-0.72,-0.59,-0.66,-1.05,-1.09,-1.14,-1.09,-0.39,-0.23,0.06,0.06,0.09,-0.07,0.18,0.38,0.37,0.06,-0.39,-0.47,-0.68,-0.17,-0.22,-0.14,-0.11,-0.02,-0.16,-0.25,-0.34,-0.5,-1.03,-1.09,-1.18,-1.17,-1.13,-1.15,-1.22,-1.57,-1.61,-2.45,-1.68,-1.72,-1.82,-1.78,-1.58,-1.5,-0.86,-0.18,-0.1,-0.31,-0.49,-0.47,-0.55,-0.29,-0.25,-0.19,0.05,0.57,0.95,1.51,2.12,2.05,2.25,2.7,2.66,2.64,2.4,2.61,2.55,1.75,1.86,1.62,1.58,1.74,1.79,1.83,1.68,1.66,1.47,1.67,2.12,2.36,2.39,2.47,2.49,2.41,2.31,2.37,2.1,1.96,1.9,1.89,1.67,1.88,2.03,1.93,1.85,1.59,1.64,1.56,1.38,1.29,1.12,0.97,0.91,0.92,0.92,1.01,0.9,0.87,0.65,0.35,0.43,0.54,0.57,0.66,0.85,1.09,1.28,1.57,1.86,2.13,2.31,2.45,2.04,1.68,1.82,2.31,2.08,1.7,1.42,1.14,0.83,0.83,0.59,0.57,0.32,0.22,0.12,0.19,0.2,0.15,0.34,0.58,0.72,0.71,0.63,0.99,1.16,1.22,1.53,1.63,1.67,1.88,1.85,1.81,1.66,1.56,1.34,1.18,1.32,1.45,1.47,1.41,1.33,1.54,1.68,1.5,1.55,1.9,2.04,2.07,2.14,2.25,2.2,2.12,2.1,1.97,2.14,2.26,2.29,2.18,2.03,1.98,1.83,1.69,1.48,1.45,1.45,1.6,1.4,1.25,1.1,1.16,1.16,1.0,1.11,1.15,0.92,0.86,0.93,0.99,1.19,1.15,1.06,0.97,0.72,0.48,0.36,0.18,0.16,0.34,0.3,0.13,0.25,0.28,0.48,0.38,-0.14,-0.38,-0.29,-0.41,-0.5,-0.32,-0.26,-0.56,-0.53,-0.45,-0.18,-0.23,-0.52,-0.62,-0.85,-0.2,0.36,1.31,1.86,2.08,2.31,2.58,2.77,2.84,2.8,2.87,2.87,2.89,2.84,2.96,2.92,2.86,2.86,2.64,2.62,2.47,2.14,2.17,2.07,2.38,2.82,2.9,2.93,2.89,2.83,2.57,2.47,2.5,2.06,1.9,2.06,2.56,2.43,2.48,2.38,2.46,2.72,2.67,2.72,2.8,2.89,2.85,2.76,2.69,2.54,2.51,2.6,2.49,2.25,2.2,2.52,2.54,2.62,2.72,2.56,2.44,2.46,2.33,2.15,2.0,1.87,1.73,1.68,1.58,1.42,1.41,1.34,1.24,1.04,0.81,0.74,0.61,0.6,1.06,1.39,1.29,1.16,1.22,1.06,1.07,1.13,1.08,0.94,0.9,0.93,0.96,0.85,0.67,0.65,0.7,0.82,1.13,1.17,1.23,1.38,1.42,1.3,1.3,1.19,1.38,1.25,1.26,1.29,1.17,1.15,1.32,1.45,1.32,1.24,1.32,1.36,1.28,1.4,1.42,1.56,1.49,1.32,1.24,1.18,1.08,1.03,0.95,0.72,0.55,0.34,0.3,0.4,0.54,0.6,0.55,0.38,0.54,0.53,0.48,0.53,0.46,0.45,0.44,0.34,0.31,0.3,0.35,0.45,0.54,0.6,0.75,0.68,0.54,0.44,0.59,0.75,0.71,0.68,0.93,1.25,1.33,1.78,2.01,2.43,1.82,1.4,1.55,1.51,0.93,0.72,0.51,0.36,0.12,-0.18,-0.35,-0.55,-0.59,-0.62,-0.57,-0.43,-0.72,-1.22,-1.15,-1.03,-1.08,-0.92,-0.8,-0.67,-0.67,-0.74,-0.69,-0.39,-0.16,-0.12,0.31,0.39,0.79,0.79,0.95,1.0,1.08,1.08,1.12,1.02,1.04,1.15,1.15,1.07,1.2,1.21,1.2,1.01,1.06,1.09,1.31,1.47,1.13],"CEPR":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null],"OECD":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"OECD18":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"logit":{"before":[-1.5846,-0.9689],"since":[-1.8103,-0.3249]},"ladder":[["As printed in v1.0",0.85],["Same model, settings as printed",0.71],["Same model, grid search's own choice",0.73],["GDP growth only, no yield curve",0.91],["Yield curve only, same month",0.71],["Yield curve only, 12 months ahead",0.71],["Always say 'expansion'",0.61]],"episodes":[["1970-01","1970-11",11,-1.76,"none",null],["1973-03","1974-03",13,-4.79,"1974-10",19.0],["1979-09","1982-07",35,-3.4,"1980-04",7.0],["1989-06","1994-01",46,-1.8475,"1992-04",34.0],["2007-08","2008-12",17,-1.2296,"2008-04",8.0],["2019-07","2021-01",16,-0.2445,"2020-01",6.0],["2023-01","2025-02",26,-1.8328,"none",null]]};
+const $=i=>document.getElementById(i),idx=(y,m)=>(y-D.start)*12+m-1,ERAS=[["1970–2026",1970,2026],["1970–1998",1970,1998],["1999–2026",1999,2026],["Since thesis 1.0",2018,2026]];
+const MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),ym=i=>MN[i%12]+" "+(D.start+(i/12|0)),neg=s=>String(s).replace("-","−"),f=(v,d=2)=>neg(v.toFixed(d));
+const S=Object.assign({tau:0,h:12,sp:"DEU",rec:"CEPR",era:0,A:1,L:6,r3:3.9,r10:2.1},window.claude?.hot?.data||{});
+window.claude?.hot?.snapshot?.(()=>S);
+// Outcome of the rule for every month i: spread seen h months earlier against the state in month i.
+const evalRule=(tau=S.tau)=>{const x=D[S.sp],y=D[S.rec],a=idx(ERAS[S.era][1],1),b=Math.min(D.n-1,idx(ERAS[S.era][2],12)),o={hit:0,miss:0,fa:0,ok:0,m:[],pairs:[]};
+ for(let i=Math.max(a,S.h);i<=b;i++){const s=x[i-S.h],r=y[i];if(s==null||r==null)continue;const w=s<tau,k=r?(w?"hit":"miss"):(w?"fa":"ok");o[k]++;o.m[i]=k;o.pairs.push([s,r])}
+ o.R=o.hit+o.miss;o.N=o.R+o.fa+o.ok;return o};
+const auc=p=>{const q=p.slice().sort((a,b)=>b[0]-a[0]);let i=0,sum=0,n1=0;while(i<q.length){let j=i;while(j<q.length&&q[j][0]===q[i][0])j++;for(let k=i;k<j;k++)if(q[k][1]){sum+=(i+j+1)/2;n1++}i=j}const n0=q.length-n1;return n1&&n0?(sum-n1*(n1+1)/2)/(n1*n0):null};
+window.thesis={S,evalRule,auc,D};
+let geo;
+const draw=()=>{const svg=$("ts"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=W<600?34:52,R=W<600?10:28,strip=84,top=14,bot=H-strip-26,x=i=>L+(W-L-R)*i/(D.n-1),v=D[S.sp],lo=-5,hi=5,y=s=>top+(bot-top)*(hi-s)/(hi-lo),bw=(W-L-R)/(D.n-1),o=evalRule();geo={x,L,R,W,bw,o,bot,top,y};
+ let g="";const rec=D[S.rec],a=idx(ERAS[S.era][1],1),b=Math.min(D.n-1,idx(ERAS[S.era][2],12));
+ for(let i=0,s=-1;i<=D.n;i++){if(rec[i]===1&&s<0)s=i;if(rec[i]!==1&&s>=0){g+=`<rect x="${x(s)}" y="${top}" width="${x(i)-x(s)}" height="${bot-top}" fill="#8f7aa8" opacity=".38"/>`;s=-1}}
+ for(const t of[-4,-2,0,2,4])g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#3b2b45"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${neg(t)}</text>`;
+ let line="",area="";for(let i=0;i<D.n;i++){line+=(i?"L":"M")+x(i).toFixed(1)+" "+y(v[i]).toFixed(1);if(v[i]<S.tau)area+=`M${x(i).toFixed(1)} ${y(S.tau).toFixed(1)}V${y(v[i]).toFixed(1)}h${(bw+.4).toFixed(1)}V${y(S.tau).toFixed(1)}Z`}
+ g+=`<path d="${area}" fill="#ff8fa3"/><path d="${line}" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(S.tau)}" y2="${y(S.tau)}" stroke="#c9bcd3" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+ [["hit","#fff","Caught"],["fa","#ff8fa3","False alarm"],["miss","#8f7aa8","Missed"]].forEach(([k,c,t],r)=>{const yy=bot+16+r*27;g+=`<rect x="${L}" y="${yy}" width="${W-L-R}" height="7" fill="#271830"/>`;for(let i=0;i<D.n;i++)if(o.m[i]===k)g+=`<rect x="${x(i)}" y="${yy}" width="${bw+.5}" height="7" fill="${c}"/>`;g+=`<text x="${L}" y="${yy+20}">${t}</text>`});
+ for(let yr=1970;yr<=2026;yr+=W<600?20:10)g+=`<text x="${x(idx(yr,1))}" y="${H-3}" text-anchor="${yr===1970?"start":"middle"}">${yr}</text>`;
+ if(S.era){g+=`<rect x="${L}" y="${top}" width="${x(a)-L}" height="${bot-top}" fill="#1a0f1f" opacity=".72"/>`;if(b<D.n-1)g+=`<rect x="${x(b)}" y="${top}" width="${W-R-x(b)}" height="${bot-top}" fill="#1a0f1f" opacity=".72"/>`}
+ if(S.sp==="DEU"&&W>=600)g+=`<text x="${x(idx(2022,8))}" y="${y(-2.45)}" text-anchor="end" style="fill:#fff">26 months inverted, no recession</text>`;
+ g+=`<line id="ch" y1="${top}" y2="${H-26}" stroke="#fff" opacity="0"/>`;
+ svg.innerHTML=g};
+const tip=e=>{if(!geo)return;const b=$("ts").getBoundingClientRect(),i=Math.max(0,Math.min(D.n-1,Math.round((e.clientX-b.left-geo.L)/geo.bw))),t=$("tip"),k=geo.o.m[i],c=$("ch");c.setAttribute("x1",geo.x(i));c.setAttribute("x2",geo.x(i));c.setAttribute("opacity",.6);
+ const r=D[S.rec][i];t.innerHTML=`<b>${ym(i)}</b><br>Spread ${f(D[S.sp][i])}<br>${r==null?"Not yet dated":r?"Recession":"No recession"}${k?"<br>"+({hit:"Announced in time",miss:"Not announced",fa:"False alarm",ok:"Rightly quiet"})[k]+(S.h?` (spread in ${ym(i-S.h)}: ${f(D[S.sp][i-S.h])})`:""):""}`;
+ t.style.display="block";const x=geo.x(i)+14;t.style.left=(x+t.offsetWidth>geo.W?geo.x(i)-t.offsetWidth-14:x)+"px";t.style.left=Math.max(4,parseFloat(t.style.left))+"px";t.style.top=geo.top+24+"px"};
+const hide=()=>{$("tip").style.display="none";$("ch")?.setAttribute("opacity",0)};
+const bars=(el,rows,max,fmt)=>el.innerHTML=rows.map(([t,v,c])=>`<div class="bar"><span>${t}</span><i style="--w:${Math.max(0,v)/max*72}%;--c:${c||"var(--dusk)"}">${fmt(v)}</i></div>`).join("");
+const money=v=>(v<0?"−":"")+"€"+Math.abs(v).toLocaleString("en-GB",{maximumFractionDigits:0})+"m";
+const update=()=>{const o=evalRule(),u=auc(o.pairs);
+ $("oTau").textContent=f(S.tau,1)+" points";$("oH").textContent=S.h;
+ $("fHit").innerHTML=o.hit+` <small>of ${o.R}</small>`;$("fFalse").innerHTML=o.fa+` <small>of ${o.hit+o.fa} warnings</small>`;$("fAuc").textContent=u==null?"–":f(u);
+ [...$("era").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===S.era));
+ const w=o.hit+o.fa,net={c:o.hit*S.L-w*S.A,a:o.R*S.L-o.N*S.A,p:o.R*Math.max(0,S.L-S.A)},mx=Math.max(1,net.c,net.a,net.p);
+ bars($("policies"),[["Follow the curve",net.c,"var(--rose)"],["Always on alert",net.a],["Never on alert",0],["Perfect foresight",net.p,"var(--ink)"]],mx,money);
+ const lo=o.hit?w/o.hit:Infinity,hi=o.miss?(o.N-w)/o.miss:Infinity,k=S.L/S.A;
+ $("pay").textContent=!o.hit?"With these settings the curve caught nothing, so following it never pays.":lo>=hi?"With these settings following the curve is never the best choice, whatever the costs.":`${k>lo&&k<hi?"Yes, here it beats both blanket policies.":k<=lo?"No. Never being on alert would have been cheaper.":"No. Being on alert all the time would have been cheaper."} Following the curve is the best policy when a recession month on alert saves ${hi===Infinity?`more than ${lo.toFixed(1)}`:`between ${lo.toFixed(1)} and ${hi.toFixed(1)}`} times the cost of a month on alert. Yours: ${k.toFixed(1)}.`;
+ const s=S.r10-S.r3,P=([a,b])=>1/(1+Math.exp(-(a+b*s)));$("o3").textContent=f(S.r3,1)+"%";$("o10").textContent=f(S.r10,1)+"%";
+ bars($("prob"),[["Learned from 1970–1998",P(D.logit.before),"var(--rose)"],["Learned from 1999–2026",P(D.logit.since),"var(--ink)"]],1,v=>Math.round(v*100)+"%");
+ $("probNote").textContent=`Spread: ${f(s,1)} points. `+(Math.abs(P(D.logit.before)-P(D.logit.since))>.1?"The gap between the bars is how much less an unusual curve has meant since 1999.":"At this spread the two models largely agree. They part ways when the curve is deeply inverted.");
+ draw()};
+$("era").innerHTML=ERAS.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join("");
+$("era").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.era=+b.dataset.i;update()}});
+for(const k of["tau","h","r3","r10","A","L"]){$(k).value=S[k];$(k).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&(v>0||k!=="A"&&k!=="L")){S[k]=v;update()}})}
+for(const k of["sp","rec"]){$(k).value=S[k];$(k).addEventListener("change",e=>{S[k]=e.target.value;update()})}
+// Best level: highest share of recessions caught minus share of calm months disturbed.
+$("best").addEventListener("click",()=>{let b=[-9,0];for(let t=-20;t<=25;t++){const o=evalRule(t/10),j=o.hit/(o.R||1)-o.fa/((o.N-o.R)||1);if(j>b[0]+1e-9)b=[j,t/10]}S.tau=b[1];$("tau").value=S.tau;update()});
+const PRE=[["December 2023",3.9,2.1],["August 2007",4.5,4.3],["November 2026",2.8,3.3]];
+$("pre").innerHTML=PRE.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join("");
+$("pre").addEventListener("click",e=>{const b=e.target.closest("button");if(b){[,S.r3,S.r10]=PRE[b.dataset.i];$("r3").value=S.r3;$("r10").value=S.r10;update()}});
+bars($("ladder"),D.ladder.map(([t,v])=>[t.replace("v1.0","thesis 1.0"),v,/GDP/.test(t)?"var(--rose)":/printed in/.test(t)?"var(--ink)":0]),1,v=>v.toFixed(2));
+const lab=s=>s==="none"?"none":ym(idx(+s.slice(0,4),+s.slice(5)));
+$("ep").innerHTML=D.episodes.map(([a,b,n,d,r,l])=>`<tr><td>${lab(a)}</td><td>${lab(b)}</td><td>${n}</td><td>${f(d)}</td><td>${r==="none"?"<b>none</b>":lab(r)}</td><td>${l==null?"–":l+" months"}</td></tr>`).join("");
+$("ts").addEventListener("pointermove",tip);$("ts").addEventListener("pointerdown",tip);$("ts").addEventListener("pointerleave",hide);
+const ro=new ResizeObserver(draw);ro.observe($("ts"));update();
+}</script></body></html>
