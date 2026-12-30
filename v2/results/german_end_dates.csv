@@ -1,0 +1,5 @@
+end,reason,warnings,right,frozen_warnings,frozen_right,auc_since,lo,hi,p_shift
+2023-06,"Last of three falling quarters, GDP data of August 2026",26,0,25,0,0.613,0.4032,0.8344,0.2491
+2023-12,"Lowest level of GDP, data of late 2026",26,2,25,0,0.612,0.4097,0.8318,0.1986
+2024-06,"Last falling quarter, GDP data of 2025",26,8,25,5,0.6515,0.4898,0.8378,0.0505
+2024-12,Council's wording: recession in 2023 and 2024,26,14,25,11,0.6924,0.5285,0.8533,0.0144

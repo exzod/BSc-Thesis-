@@ -1,0 +1,5 @@
+rule,committee,months,flagged,base,recall,precision
+"Rule, Germany",GCEE,621,0.2303,0.1836,0.7456,0.5944
+"Strict rule, Germany",GCEE,621,0.0531,0.1836,0.2719,0.9394
+"Rule, euro area",CEPR,321,0.1807,0.1215,0.8974,0.6034
+"Strict rule, euro area",CEPR,321,0.0748,0.1215,0.6154,1.0

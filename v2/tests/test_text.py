@@ -82,3 +82,43 @@ def test_era_models_and_live_forecast():
     live = json.loads((V2 / "results/live.json").read_text())
     says(f"gives a probability of {live['probability']:.0%} that November 2027")
     says(f"below its warning level of {live['warning_level']:.0%}")
+
+
+def test_second_opinion():
+    c = r("rule_check").set_index("rule").round(2)
+    assert (c.recall["Rule, Germany"], c.recall["Rule, euro area"]) == (0.75, 0.90)
+    assert c.precision[["Rule, Germany", "Rule, euro area"]].between(.58, .62).all()
+    e = r("german_end_dates").set_index("end")
+    assert e.right.tolist() == [0, 2, 8, 14] and (e.warnings == 26).all()
+    says("Between none and 14 of the 26 disputed warning months fall inside it")
+    assert e.auc_since.round(2).tolist()[:2] == [0.61, 0.61] and round(e.auc_since.iloc[-1], 2) == 0.69
+    so = r("second_opinion").set_index(["definition", "period"]).auc.round(2)
+    assert so["GCEE", "1970-1998"] == 0.89
+    v = r("warnings_verdict").verdict.value_counts()
+    says(f"Of the 45 warnings since 1999, {v['confirmed']} are confirmed by the euro-area "
+         f"committee, {v['disputed']} are disputed")
+    says(f"and {v['no support']} have no support")
+    w = r("warnings_judged").query("definition=='GCEE' and block=='All since 1999'").iloc[0]
+    says(f"the model missed {w.missed} of {w.downturn_months} recession months since 1999")
+    g = r("german_recessions").set_index("start")
+    assert g.months["2001-03"] == 28 and g.months_warned["2001-03"] == 0
+
+
+def test_signals_in_the_disputed_period():
+    s = pd.read_csv(V2 / "results/signals.csv", index_col=0, parse_dates=True)
+    assert s.DEU_industry["2023-06":"2025-06"].min() == 1
+    assert s.EA_count["2022":"2025"].max() == 1
+    assert not (s.DEU_count["2024"] >= 2).any() and (s.DEU_count["2025"] >= 2).sum() == 5
+    assert s.index[(s.warned == 1) & (s.index >= "2022")].strftime("%Y-%m").tolist()[0::25] == [
+        "2023-11", "2025-12"]
+    ip = pd.read_csv(V2 / "data/raw/OECD_IP_DEU.csv", index_col=0, parse_dates=True).iloc[:, 0]
+    a = ip.rolling(3).mean()
+    assert round(100 * a["2024-12-01"] / a["2022-09-01"]) == 92
+
+
+def test_value_on_german_dates():
+    s = pd.read_csv(V2 / "results/signals.csv", index_col=0, parse_dates=True)["1999":"2025"]
+    w, y = s.warned == 1, s.GCEE == 1
+    value = {k: 1 - (k * (y & ~w).sum() + (~y & w).sum()) / min(k * y.sum(), (~y).sum())
+             for k in (1, 2, 5, 10, 20)}
+    assert max(value, key=value.get) == 2 and round(value[2], 2) == 0.17

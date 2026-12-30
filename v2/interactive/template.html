@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>The recession that never came</title>
-<meta name="claude:search" content="Interactive companion to a thesis on the yield curve as a recession warning for the euro area. Set the warning level, horizon, years and your own costs, and see which recessions the curve caught, its false alarms and whether acting on it would have paid. A dark, full-width time-series explorer with a rate calculator.">
+<html lang="en"><head><meta charset="utf-8"><title>The recession only Germany had</title>
+<meta name="claude:search" content="Interactive companion to a thesis on the yield curve as a recession warning for the euro area. Set the warning level, horizon, years and your own costs, and see which recessions the curve caught, its false alarms, how the verdict changes with the official recession dates and whether acting on it would have paid. A dark, full-width time-series explorer with a rate calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -36,11 +36,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font
 #tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--dusk);border-radius:6px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;display:none}
 #wrap{position:relative}
 footer{margin-top:72px;padding-bottom:48px;font-size:14px;border-top:1px solid var(--line);padding-top:20px}
-@media(max-width:600px){.bar{grid-template-columns:1fr}table{font-size:13px}th,td{padding-right:8px}}
+.strip{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 16px;align-items:center;margin:9px 0;font-size:15px}.strip div{position:relative;height:14px;background:var(--field)}.strip div i{position:absolute;top:0;bottom:0}.strip .yr{background:none;font-size:13px;color:var(--soft)}.strip .yr i{font-style:normal}h3{font:600 15px Inter,sans-serif;margin:22px 0 4px}
+@media(max-width:600px){.strip{grid-template-columns:1fr}.bar{grid-template-columns:1fr}table{font-size:13px}th,td{padding-right:8px}}
 </style></head><body>
 <header>
-<h1>The recession that never came</h1>
-<p>In December 2023 the German yield curve gave its loudest recession warning in three decades. It stayed inverted for 26 months. <b>No euro-area recession followed.</b> Set your own warning level below and see when the curve was worth listening to.</p>
+<h1>The recession only Germany had</h1>
+<p>In December 2023 the German yield curve gave its loudest recession warning in three decades. It stayed inverted for 26 months. <b>No euro-area recession followed, but Germany’s council of experts now says Germany was in one.</b> Set your own warning level, choose whose dates to trust, and see when the curve was worth listening to.</p>
 </header>
 <section class="chart" style="margin-top:14px"><p style="padding:0 20px;margin:0 auto;max-width:1240px;font-size:14px">10-year minus 3-month interest rate, in percentage points. Shaded columns are recessions. The three strips show the months being forecast.</p><div id="wrap"><svg id="ts" role="img" aria-label="Term spread since 1970 with recessions, and which recession months the chosen rule caught, missed or falsely announced"></svg><div id="tip"></div></div></section>
 <section style="margin-top:18px">
@@ -48,7 +49,7 @@ footer{margin-top:72px;padding-bottom:48px;font-size:14px;border-top:1px solid v
 <label for="tau">Warn below a spread of <output id="oTau"></output><input type="range" id="tau" min="-2" max="2.5" step="0.1"></label>
 <label for="h">Months of advance notice <output id="oH"></output><input type="range" id="h" min="0" max="24" step="1"></label>
 <label for="sp">Yield curve<select id="sp"><option value="DEU">Germany</option><option value="EA">Euro area, GDP-weighted</option></select></label>
-<label for="rec">What counts as a recession<select id="rec"><option value="CEPR">Fall in activity (CEPR)</option><option value="OECD">Slow growth (OECD, today)</option><option value="OECD18">Slow growth (OECD, 2018)</option></select></label>
+<label for="rec">What counts as a recession<select id="rec"><option value="CEPR">Euro area (CEPR)</option><option value="GCEE">Germany (council)</option><option value="OECD">Slow growth (OECD, today)</option><option value="OECD18">Slow growth (OECD, 2018)</option></select></label>
 </div>
 <div class="row" id="era" role="group" aria-label="Years"></div>
 <div class="row"><button id="best">Find the best warning level for these years</button></div>
@@ -58,6 +59,14 @@ footer{margin-top:72px;padding-bottom:48px;font-size:14px;border-top:1px solid v
 <div><span class="big" id="fAuc"></span><span>ranking accuracy (AUC): 0.50 is a coin flip, 1.00 is perfect, whatever the warning level</span></div>
 </div>
 <p class="verdict" style="margin-top:28px">Try this: choose 1970–1998, find the best level, then switch to 1999–2026. That is what trusting the past would have cost.</p>
+</section>
+<section>
+<h2>Was the false alarm really false?</h2>
+<p>The model’s 26 warnings for November 2023 to December 2025 were wrong for the euro area. For Germany it depends on when the recession ended. <b>The council has not dated the end, and each data revision has moved it.</b> Choose one.</p>
+<div class="row" id="ends" role="group" aria-label="End of the German recession"></div>
+<p class="verdict" id="endNote" aria-live="polite"></p>
+<div id="strips"></div>
+<p style="margin-top:18px;font-size:14px">Output: two or more falling quarters in a row. Industry: production below a year earlier. Unemployment: at least 0.5 points above its recent low. The thesis fixed these three signals before looking at the result. Your choice also applies to the German dates in the explorer above.</p>
 </section>
 <section>
 <h2>Would acting on it have paid?</h2>
@@ -86,14 +95,14 @@ footer{margin-top:72px;padding-bottom:48px;font-size:14px;border-top:1px solid v
 <section>
 <h2>Seven inversions in 56 years</h2>
 <p>Hundreds of months of data come down to very few events. That is why nobody can prove the signal is dead, only that it has a poor recent record.</p>
-<div class="scroll"><table><thead><tr><th>Inverted from</th><th>to</th><th>Months</th><th>Deepest</th><th>Next recession</th><th>Notice</th></tr></thead><tbody id="ep"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Inverted from</th><th>to</th><th>Months</th><th>Deepest</th><th>Next euro-area recession</th><th>Notice</th></tr></thead><tbody id="ep"></tbody></table></div>
 </section>
-<footer><p>Companion to <a href="https://github.com/exzod/BSc-Thesis-/tree/BSc-Thesis-2.0">On the Trails of Dragon Kings, version 2.0</a> by Anton Mies and Claude (Anthropic), December 2026. Interest rates and OECD indicator: OECD via FRED, to November 2026. Recession dates: CEPR–EABCN, to June 2026. Results in the explorer use hindsight, because you choose the level after seeing the outcome. The thesis reports tests without that advantage. Not investment advice.</p></footer>
+<footer><p>Companion to <a href="https://github.com/exzod/BSc-Thesis-/tree/BSc-Thesis-2.0">On the Trails of Dragon Kings, version 2.0</a> by Anton Mies and Claude (Anthropic), December 2026. Interest rates and OECD indicator: OECD via FRED, to November 2026. Recession dates: CEPR–EABCN, to June 2026, and German Council of Economic Experts, to December 2025. Results in the explorer use hindsight, because you choose the level after seeing the outcome. The thesis reports tests without that advantage. Not investment advice.</p></footer>
 <script>{
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),idx=(y,m)=>(y-D.start)*12+m-1,ERAS=[["1970–2026",1970,2026],["1970–1998",1970,1998],["1999–2026",1999,2026],["Since thesis 1.0",2018,2026]];
 const MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),ym=i=>MN[i%12]+" "+(D.start+(i/12|0)),neg=s=>String(s).replace("-","−"),f=(v,d=2)=>neg(v.toFixed(d));
-const S=Object.assign({tau:0,h:12,sp:"DEU",rec:"CEPR",era:0,A:1,L:6,r3:3.9,r10:2.1},window.claude?.hot?.data||{});
+const S=Object.assign({tau:0,h:12,sp:"DEU",rec:"CEPR",era:0,A:1,L:6,end:3,r3:3.9,r10:2.1},window.claude?.hot?.data||{});
 window.claude?.hot?.snapshot?.(()=>S);
 // Outcome of the rule for every month i: spread seen h months earlier against the state in month i.
 const evalRule=(tau=S.tau)=>{const x=D[S.sp],y=D[S.rec],a=idx(ERAS[S.era][1],1),b=Math.min(D.n-1,idx(ERAS[S.era][2],12)),o={hit:0,miss:0,fa:0,ok:0,m:[],pairs:[]};
@@ -112,7 +121,7 @@ const draw=()=>{const svg=$("ts"),W=svg.clientWidth,H=svg.clientHeight;if(!W)ret
  [["hit","#fff","Caught"],["fa","#ff8fa3","False alarm"],["miss","#8f7aa8","Missed"]].forEach(([k,c,t],r)=>{const yy=bot+16+r*27;g+=`<rect x="${L}" y="${yy}" width="${W-L-R}" height="7" fill="#271830"/>`;for(let i=0;i<D.n;i++)if(o.m[i]===k)g+=`<rect x="${x(i)}" y="${yy}" width="${bw+.5}" height="7" fill="${c}"/>`;g+=`<text x="${L}" y="${yy+20}">${t}</text>`});
  for(let yr=1970;yr<=2026;yr+=W<600?20:10)g+=`<text x="${x(idx(yr,1))}" y="${H-3}" text-anchor="${yr===1970?"start":"middle"}">${yr}</text>`;
  if(S.era){g+=`<rect x="${L}" y="${top}" width="${x(a)-L}" height="${bot-top}" fill="#1a0f1f" opacity=".72"/>`;if(b<D.n-1)g+=`<rect x="${x(b)}" y="${top}" width="${W-R-x(b)}" height="${bot-top}" fill="#1a0f1f" opacity=".72"/>`}
- if(S.sp==="DEU"&&W>=600)g+=`<text x="${x(idx(2022,8))}" y="${y(-2.45)}" text-anchor="end" style="fill:#fff">26 months inverted, no recession</text>`;
+ if(S.sp==="DEU"&&W>=600)g+=`<text x="${x(idx(2022,8))}" y="${y(-2.45)}" text-anchor="end" style="fill:#fff">26 months inverted, ${S.rec==="GCEE"?"late for Germany":"no euro-area recession"}</text>`;
  g+=`<line id="ch" y1="${top}" y2="${H-26}" stroke="#fff" opacity="0"/>`;
  svg.innerHTML=g};
 const tip=e=>{if(!geo)return;const b=$("ts").getBoundingClientRect(),i=Math.max(0,Math.min(D.n-1,Math.round((e.clientX-b.left-geo.L)/geo.bw))),t=$("tip"),k=geo.o.m[i],c=$("ch");c.setAttribute("x1",geo.x(i));c.setAttribute("x2",geo.x(i));c.setAttribute("opacity",.6);
@@ -133,6 +142,14 @@ const update=()=>{const o=evalRule(),u=auc(o.pairs);
  bars($("prob"),[["Learned from 1970–1998",P(D.logit.before),"var(--rose)"],["Learned from 1999–2026",P(D.logit.since),"var(--ink)"]],1,v=>Math.round(v*100)+"%");
  $("probNote").textContent=`Spread: ${f(s,1)} points. `+(Math.abs(P(D.logit.before)-P(D.logit.since))>.1?"The gap between the bars is how much less an unusual curve has meant since 1999.":"At this spread the two models largely agree. They part ways when the curve is deeply inverted.");
  draw()};
+// The end of the German recession is the reader's choice; it feeds the strips and the explorer.
+const E0=idx(2022,1),setEnd=()=>{const[e,why]=D.ends[S.end],z=idx(+e.slice(0,4),+e.slice(5));for(let i=idx(2022,10);i<=idx(2025,12);i++)D.GCEE[i]=i<=z?1:0;
+ const n=48,w=D.strips.warned,g=[...w].map((_,i)=>D.GCEE[E0+i]),runs=(a,c)=>{let h="";for(let i=0,s=-1;i<=n;i++){const on=i<n&&+a[i]===1;if(on&&s<0)s=i;if(!on&&s>=0){h+=`<i style="left:${s/n*100}%;width:${(i-s)/n*100}%;background:${c}"></i>`;s=-1}}return h},row=(t,a,c)=>`<div class="strip"><span>${t}</span><div role="img" aria-label="${t}">${runs(a,c)}</div></div>`,hits=[...w].filter((v,i)=>v==="1"&&g[i]===1).length,q=D.strips,d="var(--dusk)",k="var(--ink)";
+ $("endNote").textContent=`${hits} of 26 warnings were right for Germany. ${why}.`;
+ $("strips").innerHTML=row("Curve: warning for this month",w,"var(--rose)")+"<h3>Germany</h3>"+row("Council: recession",g,k)+row("Output falling",q.DEU_output,d)+row("Industry below last year",q.DEU_industry,d)+row("Unemployment up",q.DEU_work,d)+"<h3>Euro area</h3>"+row("CEPR: recession",q.CEPR,k)+row("Output falling",q.EA_output,d)+row("Industry below last year",q.EA_industry,d)+row("Unemployment up",q.EA_work,d)+`<div class="strip" aria-hidden="true"><span></span><div class="yr">${[2022,2023,2024,2025].map((v,i)=>`<i style="left:${i*25}%">${v}</i>`).join("")}</div></div>`;
+ [...$("ends").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===S.end))};
+$("ends").innerHTML=D.ends.map(([e],i)=>`<button data-i="${i}">${ym(idx(+e.slice(0,4),+e.slice(5)))}</button>`).join("");
+$("ends").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.end=+b.dataset.i;setEnd();update()}});
 $("era").innerHTML=ERAS.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join("");
 $("era").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.era=+b.dataset.i;update()}});
 for(const k of["tau","h","r3","r10","A","L"]){$(k).value=S[k];$(k).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&(v>0||k!=="A"&&k!=="L")){S[k]=v;update()}})}
@@ -146,5 +163,5 @@ bars($("ladder"),D.ladder.map(([t,v])=>[t.replace("v1.0","thesis 1.0"),v,/GDP/.t
 const lab=s=>s==="none"?"none":ym(idx(+s.slice(0,4),+s.slice(5)));
 $("ep").innerHTML=D.episodes.map(([a,b,n,d,r,l])=>`<tr><td>${lab(a)}</td><td>${lab(b)}</td><td>${n}</td><td>${f(d)}</td><td>${r==="none"?"<b>none</b>":lab(r)}</td><td>${l==null?"–":l+" months"}</td></tr>`).join("");
 $("ts").addEventListener("pointermove",tip);$("ts").addEventListener("pointerdown",tip);$("ts").addEventListener("pointerleave",hide);
-const ro=new ResizeObserver(draw);ro.observe($("ts"));update();
+const ro=new ResizeObserver(draw);ro.observe($("ts"));setEnd();update();
 }</script></body></html>

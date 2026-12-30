@@ -53,7 +53,7 @@ def timeline(df):
     ax.axhline(0, color=SOFT, lw=1)
     ax.set_ylabel("10-year minus 3-month, % points")
     ax.set_xlim(s.index[0], s.index[-1])
-    ax.annotate("Jan 2023 – Feb 2025:\n26 months inverted,\nno recession",
+    ax.annotate("Jan 2023 – Feb 2025:\n26 months inverted,\nno euro-area recession",
                 (pd.Timestamp("2023-12"), -1.83), (pd.Timestamp("2010-06"), -4.3),
                 fontsize=8.5, arrowprops=dict(arrowstyle="-", color=SOFT, lw=.8))
     ax.text(pd.Timestamp("2001-01"), 4.4, "Grey: euro-area recession (CEPR)", ha="center",
@@ -175,10 +175,49 @@ def models():
     save(fig, "fig7_models")
 
 
+def second_opinion():
+    """What the curve said and what every referee and signal said, month by month."""
+    s = load("signals", index_col=0, parse_dates=True)["2022":"2025"]
+    rows = [("Curve: warning for this month", "warned", ORANGE), None,
+            ("Council: recession", "GCEE", INK), ("Output falling", "DEU_output", BLUE),
+            ("Industry below last year", "DEU_industry", BLUE),
+            ("Unemployment up 0.5 points", "DEU_work", BLUE), None,
+            ("CEPR: recession", "CEPR", INK), ("Output falling", "EA_output", BLUE),
+            ("Industry below last year", "EA_industry", BLUE),
+            ("Unemployment up 0.5 points", "EA_work", BLUE)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.7))
+    y, ticks = 0, []
+    for r in rows:
+        if r is None:
+            y -= 1.15
+            ax.text(s.index[0], y + .5, "Germany" if len(ticks) == 1 else "Euro area",
+                    fontsize=9, fontweight="bold", va="center")
+            y -= .25
+            continue
+        name, col, c = r
+        ax.plot([s.index[0], pd.Timestamp("2026-01")], [y, y], color=GRID, lw=1.5, zorder=0)
+        for a, b in spans(s[col]):
+            hatch = col == "GCEE"  # the end of this recession has not been dated
+            cut = pd.Timestamp("2023-07")
+            ax.barh(y, min(b, cut) - a if hatch else b - a, left=a, height=.55, color=c, zorder=2)
+            if hatch:
+                ax.barh(y, b - cut, left=cut, height=.55, fc="white", ec=c, hatch="//////",
+                        lw=.8, zorder=2)
+        ticks.append((y, name))
+        y -= 1
+    ax.set_yticks([t for t, _ in ticks], [n for _, n in ticks])
+    ax.tick_params(axis="y", labelcolor=INK)
+    ax.grid(False)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(s.index[0], pd.Timestamp("2026-01"))
+    save(fig, "fig8_second_opinion")
+
+
 def main():
     FIG.mkdir(exist_ok=True)
     df = pd.read_csv(ROOT / "v2/data/dataset.csv", index_col=0, parse_dates=True)
     timeline(df), ladder(), horizons(), probability(df), labels(df), fills(), models()
+    second_opinion()
 
 
 if __name__ == "__main__":
